@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf9fd">
+    <title>AI Tutor — Study workspace</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 7.5a6.5 6.5 0 0 0-6-3H3v14h3a6.5 6.5 0 0 1 6 3 6.5 6.5 0 0 1 6-3h3v-14h-3a6.5 6.5 0 0 0-6 3Zm0 0v13"/></symbol>
+        <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5h-1L5 22l1.4-4.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 12h6"/></symbol>
+        <symbol id="icon-files" viewBox="0 0 24 24"><path d="M9 3h7l4 4v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h4M5 7H4v12M11.5 12h5M11.5 16h5"/></symbol>
+        <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+        <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+        <symbol id="icon-summary" viewBox="0 0 24 24"><path d="M8 3h7l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2Zm7 0v5h4M8.5 12h7m-7 4h5"/></symbol>
+        <symbol id="icon-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-5-6v-1a6 6 0 1 1 6 0v1"/></symbol>
+        <symbol id="icon-quiz" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M10 5V4a2 2 0 0 1 4 0v1m-5 8 1.7 1.7L15 10.5"/></symbol>
+        <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+        <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+        <symbol id="icon-attach" viewBox="0 0 24 24"><path d="m20 11-8.7 8.7a4 4 0 0 1-5.7-5.7l9-9a2.6 2.6 0 0 1 3.7 3.7l-8.7 8.7a1.2 1.2 0 0 1-1.7-1.7l7.7-7.7"/></symbol>
+    </svg>
+
+    <aside class="sidebar" id="sidebar" aria-label="Study workspace tools">
+        <div class="sidebar-header">
+            <div class="brand">
+                <span class="brand-icon"><svg class="icon"><use href="#icon-book"/></svg></span>
+                <span>AI Tutor</span>
+            </div>
+            <button class="icon-button sidebar-toggle" id="sidebarToggle" type="button" aria-label="Close sidebar">
+                <svg class="icon"><use href="#icon-close"/></svg>
+            </button>
+        </div>
+
+        <div class="sidebar-content">
+            <section class="sidebar-section" aria-labelledby="sessionHeading">
+                <h2 class="section-label" id="sessionHeading">Study session</h2>
+                <div class="chat-history" id="chatHistory">
+                    <div class="current-session"><svg class="icon"><use href="#icon-chat"/></svg> Current chat</div>
+                </div>
+                <button class="button button-outline btn-new-chat" id="newChatButton" type="button">
+                    <svg class="icon"><use href="#icon-plus"/></svg> New chat
+                </button>
+            </section>
+
+            <section class="sidebar-section library" aria-labelledby="libraryHeading">
+                <h2 class="section-label" id="libraryHeading">Document library</h2>
+                <button class="button button-outline btn-upload" id="uploadButton" type="button">
+                    <svg class="icon"><use href="#icon-upload"/></svg> Upload document
+                </button>
+                <div class="uploaded-files" id="uploadedFiles">
+                    <p class="empty-state" role="status">Loading the document library…</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="connection-status" id="connectionStatus" role="status">
+                <span class="status-indicator connecting"></span>
+                <span class="status-text">Checking server…</span>
+            </div>
+        </div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" tabindex="-1" aria-label="Close sidebar" hidden></button>
+
+    <main class="main-content">
+        <header class="main-header">
+            <div class="header-info">
+                <button class="icon-button mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false">
+                    <svg class="icon"><use href="#icon-menu"/></svg>
+                </button>
+                <h1 class="page-title">Study workspace</h1>
+                <span class="preview-label" data-demo-only hidden>Interactive preview</span>
+            </div>
+            <button class="button button-quiet clear-button" id="clearChatButton" type="button" aria-label="Clear chat" title="Clear chat">
+                <svg class="icon"><use href="#icon-reset"/></svg> <span>Clear chat</span>
+            </button>
+        </header>
+
+        <div class="workspace-document">
+            <div class="workspace-document-inner">
+                <p class="document-notice" id="documentNotice" role="status" hidden></p>
+                <section class="document-card" id="activeDocument" aria-labelledby="documentName" hidden>
+                    <div class="document-card-header">
+                        <span class="document-card-icon" aria-hidden="true">
+                            <svg class="icon"><use href="#icon-files"/></svg>
+                        </span>
+                        <div class="document-card-info">
+                            <p class="document-label">Active document</p>
+                            <h2 id="documentName" tabindex="-1"></h2>
+                            <p class="document-metadata" id="documentMetadata"></p>
+                        </div>
+                        <span class="document-badge" id="documentBadge">Ready</span>
+                    </div>
+                    <details class="document-preview" id="documentPreview">
+                        <summary>Text preview</summary>
+                        <p id="documentExcerpt"></p>
+                    </details>
+                </section>
+            </div>
+        </div>
+
+        <div class="chat-wrapper">
+            <div class="chat-messages" id="chatMessages" aria-label="Study conversation">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <section class="study-hero" aria-labelledby="welcomeHeading">
+                        <div class="hero-copy">
+                            <h2 id="welcomeHeading">Make sense of<br><em>your notes.</em></h2>
+                            <p>Upload your study materials, then ask questions, review the key ideas, or quiz yourself.</p>
+                            <button class="button button-primary" type="button" data-action="upload">
+                                <svg class="icon"><use href="#icon-upload"/></svg> Upload a document
+                            </button>
+                        </div>
+                        <img class="hero-art" src="assets/study-books.webp" alt="" width="720" height="576">
+                    </section>
+
+                    <section class="prompt-section" aria-labelledby="promptHeading">
+                        <h2 id="promptHeading">Try a study prompt</h2>
+                        <div class="prompt-grid">
+                            <button class="chip prompt-card" type="button" data-prompt="Summarize the main ideas in my notes.">
+                                <span class="prompt-icon prompt-violet"><svg class="icon"><use href="#icon-summary"/></svg></span>
+                                <span class="prompt-copy"><strong>Summarize my notes</strong><span>Pull out the main ideas</span></span>
+                                <svg class="icon prompt-arrow"><use href="#icon-arrow-right"/></svg>
+                            </button>
+                            <button class="chip prompt-card" type="button" data-prompt="Find the key concepts in my notes.">
+                                <span class="prompt-icon prompt-peach"><svg class="icon"><use href="#icon-bulb"/></svg></span>
+                                <span class="prompt-copy"><strong>Find key concepts</strong><span>Review passages from your notes</span></span>
+                                <svg class="icon prompt-arrow"><use href="#icon-arrow-right"/></svg>
+                            </button>
+                            <button class="chip prompt-card" type="button" data-prompt="Make me a 3-question practice quiz based on my notes.">
+                                <span class="prompt-icon prompt-green"><svg class="icon"><use href="#icon-quiz"/></svg></span>
+                                <span class="prompt-copy"><strong>Quiz me</strong><span>Test what you remember</span></span>
+                                <svg class="icon prompt-arrow"><use href="#icon-arrow-right"/></svg>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <button class="icon-button scroll-to-bottom" id="scrollToBottom" type="button" aria-label="Jump to latest message" hidden>
+                <svg class="icon"><use href="#icon-arrow-down"/></svg>
+            </button>
+        </div>
+
+        <div class="input-wrapper">
+            <div class="input-container">
+                <div class="ai-reply-option" id="aiReplyOption" hidden>
+                    <label class="ai-reply-label">
+                        <input id="useAiReplies" type="checkbox" aria-describedby="aiReplyDetails" autocomplete="off">
+                        <span>Use OpenAI replies</span>
+                    </label>
+                    <span id="aiReplyDetails">Sends your question, relevant excerpts, and recent turns to OpenAI.</span>
+                </div>
+                <div class="input-field-wrapper">
+                    <button class="icon-button attach-button" id="attachButton" type="button" aria-label="Attach a document" title="Attach a document">
+                        <svg class="icon"><use href="#icon-attach"/></svg>
+                    </button>
+                    <label class="sr-only" for="questionInput">Ask a question about your documents</label>
+                    <textarea id="questionInput" class="input-field" placeholder="Ask about your documents…" rows="1" maxlength="2000"></textarea>
+                    <button class="icon-button btn-send" id="sendButton" type="button" aria-label="Send question" title="Send question" disabled>
+                        <svg class="icon"><use href="#icon-arrow-up"/></svg>
+                    </button>
+                </div>
+                <div class="input-footer">
+                    <span class="input-hint"><kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
+                    <span class="char-count"><span id="charCount">0</span> / 2000</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="uploadModal">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+            <div class="modal-header">
+                <h2 id="uploadTitle">Upload a document</h2>
+                <button class="icon-button modal-close" id="modalClose" type="button" aria-label="Close upload dialog">
+                    <svg class="icon"><use href="#icon-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
+                <button class="upload-zone" id="uploadZone" type="button">
+                    <span class="upload-zone-icon"><svg class="icon"><use href="#icon-upload"/></svg></span>
+                    <strong>Choose a file or drop it here</strong>
+                    <span class="upload-formats">PDF, DOCX or TXT · Up to 50 MB</span>
+                </button>
+                <div class="upload-progress" id="uploadProgress" role="status" hidden>
+                    <div class="progress-bar" aria-hidden="true"><div class="progress-fill"></div></div>
+                    <p class="progress-text" id="progressText">Processing document…</p>
+                </div>
+                <div class="upload-result" id="uploadResult" role="status" hidden></div>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>

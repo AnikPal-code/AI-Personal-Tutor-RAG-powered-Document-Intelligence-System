@@ -1,243 +1,64 @@
-# 📚 AI Personal Tutor (RAG with Gemini & ChromaDB)
+# AI Personal Tutor
 
-An end-to-end **Retrieval-Augmented Generation (RAG)** application that enables users to upload documents and ask natural language questions. The system retrieves the most relevant document chunks using semantic search and generates context-aware answers using **Google Gemini**.
-** LIVE DEMO COMING SOON **
----
+Upload PDF, DOCX, and TXT files to discuss your notes, get a short summary, or practice with a quiz. The local tutor builds replies from relevant passages and suggests follow-up questions you can click. Local replies work without Ollama, API keys, or model downloads.
 
-## ✨ Features
+## Start the tutor
 
-- 📄 Upload PDF, DOCX, and TXT documents
-- 🔍 Automatic text extraction
-- ✂️ Recursive document chunking
-- 🧠 Semantic embeddings using Gemini Embeddings
-- 🗂️ Vector storage with ChromaDB
-- 💬 Context-aware question answering using Gemini 2.5 Flash
-- ⚡ RESTful API built with FastAPI
-- 🏗️ Modular service-based architecture
+Open `frontend/demo.html` in a browser for a preview with sample notes.
 
----
+For the full tutor, use Python 3.10 or newer with SQLite FTS5 support. The standard Windows Python installer includes FTS5. Run these commands from the project folder in PowerShell.
 
-## 🏗️ System Architecture
-
-```text
-              Upload Document
-                     │
-                     ▼
-            Document Extraction
-                     │
-                     ▼
-          Recursive Chunking
-                     │
-                     ▼
-         Gemini Embedding Model
-                     │
-                     ▼
-          ChromaDB Vector Store
-                     │
-─────────────────────────────────────────────
-                     │
-             User Question
-                     │
-                     ▼
-        Generate Query Embedding
-                     │
-                     ▼
-      Semantic Similarity Search
-                     │
-                     ▼
-         Retrieve Relevant Chunks
-                     │
-                     ▼
-          Gemini 2.5 Flash LLM
-                     │
-                     ▼
-           Context-Aware Answer
-```
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Technologies |
-|----------|--------------|
-| Backend | FastAPI |
-| LLM | Gemini 2.5 Flash |
-| Embeddings | Gemini Embeddings |
-| Vector Database | ChromaDB |
-| Text Processing | LangChain |
-| Document Parsing | pypdf, python-docx |
-| Language | Python |
-
----
-
-## 📂 Project Structure
-
-```text
-backend/
-│
-├── app/
-│   ├── api/
-│   │   ├── upload.py
-│   │   └── chat.py
-│   │
-│   ├── core/
-│   │   └── config.py
-│   │
-│   ├── services/
-│   │   ├── document_service.py
-│   │   ├── chunking_service.py
-│   │   ├── embedding_service.py
-│   │   ├── vector_store_service.py
-│   │   └── llm_service.py
-│   │
-│   └── main.py
-│
-├── uploads/
-├── chroma_db/
-├── requirements.txt
-└── .env
-```
-
----
-
-## 🚀 Installation
-
-Clone the repository
-
-```bash
-git clone https://github.com/yourusername/AI-Personal-Tutor.git
-
-cd AI-Personal-Tutor/backend
-```
-
-Create a virtual environment
-
-```bash
+```powershell
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Activate it
+Double-click `start_all.bat`, keep the two server windows open, and [open the tutor](http://127.0.0.1:3000/).
 
-Windows
+### macOS or Linux
 
-```bash
-.venv\Scripts\activate
+Install the dependencies and start the backend in one terminal.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cd backend
+../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Linux / macOS
+From the project folder in a second terminal, start the frontend.
 
-```bash
-source .venv/bin/activate
+```sh
+cd frontend
+../.venv/bin/python -m http.server 3000 --bind 127.0.0.1
 ```
 
-Install dependencies
+Then [open the tutor](http://127.0.0.1:3000/).
 
-```bash
-pip install -r requirements.txt
+## Check an upload
+
+1. Choose **Upload document** and select a PDF, DOCX, or TXT file up to 50 MB. PDFs need selectable text.
+2. Wait for the named confirmation and the **Ready** status on the active document card. Check the text preview to confirm you uploaded the intended version.
+3. Select a different document from the sidebar to ask questions about it. Uploading a changed file with the same name replaces its indexed version. Uploading the same content again leaves the existing version ready.
+
+Chat history stays in the browser. The server keeps the document library in a local SQLite database and reads in prior uploads and compatible Chroma records on first use. Original uploads remain in the uploads directory.
+
+## Conversation and AI replies
+
+Follow-up questions build on recent turns about the active version of the document. Changing documents or uploading a new version starts a fresh context for the next question.
+
+When an OpenAI API key is configured, the workspace offers **Use OpenAI replies** for generative explanations and guidance. It starts off. Turning it on sends the current question, relevant excerpts, and recent turns about that document to OpenAI. If the API is unavailable, the tutor uses local replies.
+
+To configure the optional mode, set `OPENAI_API_KEY` in the project's `.env` and restart the backend. You can also set `OPENAI_MODEL`. The default is `gpt-6-luna`.
+
+## Local settings
+
+Set these paths in the project's `.env` if you need custom locations. The Windows and manual launch commands resolve the defaults inside `backend`.
+
+```dotenv
+UPLOAD_DIR=uploads
+LIBRARY_DB_PATH=library.sqlite3
+CHROMA_DB_PATH=chroma_db
 ```
 
----
-
-## 🔑 Environment Variables
-
-Create a `.env` file inside the project directory.
-
-```env
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-```
-
----
-
-## ▶️ Run the Application
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Open Swagger UI
-
-```
-http://127.0.0.1:8000/docs
-```
-
----
-
-## 📡 API Endpoints
-
-### Upload Document
-
-```
-POST /upload
-```
-
-Supported file types:
-
-- PDF
-- DOCX
-- TXT
-
----
-
-### Ask Questions
-
-```
-POST /chat
-```
-
-Example request
-
-```json
-{
-    "question": "What projects are mentioned?"
-}
-```
-
-Example response
-
-```json
-{
-    "question": "What projects are mentioned?",
-    "answer": "..."
-}
-```
-
----
-
-## 📸 Screenshots
-
-### Upload API
-
-*(Add screenshot here)*
-
----
-
-### Chat API
-
-*(Add screenshot here)*
-
----
-
-## 🚀 Future Improvements
-
-- Source citation
-- Multiple document support
-- Conversation memory
-- Authentication
-- React frontend
-- Hybrid Search (Vector + BM25)
-- Reranking
-- Docker & Kubernetes deployment
-- CI/CD Pipeline
-
----
-
-## 👨‍💻 Author
-
-**Anik Pal**
-
-- LinkedIn: https://linkedin.com/in/anik-pal-185497185
-- GitHub: https://github.com/AnikPal-code
-
----
-
-## ⭐ If you found this project useful, consider giving it a star!
+The frontend uses the API URL in `frontend/config.js`. The API reference is available at [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) while the backend is running.
